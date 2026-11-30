@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="uk">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Навчальний курс ВВНЗ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'military-navy': '#1a2332',
+                        'cadet-gray': '#5c6e7e',
+                        'gold-accent': '#d4af37',
+                        'olive-green': '#4a5f3a'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            overflow-x: hidden;
+        }
+
+        /* Header shadow on scroll */
+        .header-shadow {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Slider animations */
+        .slide {
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .slide.active {
+            opacity: 1;
+            position: relative;
+        }
+
+        /* Scroll animations */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal animations */
+        .modal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .modal.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal-content {
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+
+        /* Mobile menu */
+        .mobile-menu {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+        }
+
+        .mobile-menu.active {
+            transform: translateX(0);
+        }
+
+        /* Lightbox */
+        .lightbox {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        /* Back to top button */
+        .back-to-top {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .back-to-top.visible {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .back-to-top:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Dots indicator */
+        .dot {
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background-color: #d4af37;
+            transform: scale(1.2);
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+
+    <!-- Header -->
+    <header id="header" class="fixed top-0 left-0 w-full bg-military-navy text-white z-50 transition-shadow">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <div class="flex items-center space-x-3">
+                <i class="fas fa-graduation-cap text-gold-accent text-3xl"></i>
+                <span class="text-xl font-bold uppercase tracking-wide">Навчальний курс ВВНЗ</span>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex space-x-6">
+                <a href="#home" class="hover:text-gold-accent transition">Головна</a>
+                <a href="#about" class="hover:text-gold-accent transition">Про курс</a>
+                <a href="#program" class="hover:text-gold-accent transition">Програма</a>
+                <a href="#news" class="hover:text-gold-accent transition">Новини</a>
+                <a href="#gallery" class="hover:text-gold-accent transition">Галерея</a>
+                <a href="#team" class="hover:text-gold-accent transition">Викладачі</a>
+                <a href="#contacts" class="hover:text-gold-accent transition">Контакти</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="menuBtn" class="md:hidden text-2xl">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobileMenu"
+            class="mobile-menu fixed top-0 right-0 w-full h-screen bg-military-navy flex flex-col items-center justify-center space-y-8 text-2xl md:hidden">
+            <button id="closeMenuBtn" class="absolute top-6 right-6 text-3xl">
+                <i class="fas fa-times"></i>
+            </button>
+            <a href="#home" class="mobile-link hover:text-gold-accent transition">Головна</a>
+            <a href="#about" class="mobile-link hover:text-gold-accent transition">Про курс</a>
+            <a href="#program" class="mobile-link hover:text-gold-accent transition">Програма</a>
+            <a href="#news" class="mobile-link hover:text-gold-accent transition">Новини</a>
+            <a href="#gallery" class="mobile-link hover:text-gold-accent transition">Галерея</a>
+            <a href="#team" class="mobile-link hover:text-gold-accent transition">Викладачі</a>
+            <a href="#contacts" class="mobile-link hover:text-gold-accent transition">Контакти</a>
+        </div>
+    </header>
+
+    <!-- Section 1: Home (Hero Slider) -->
+    <section id="home" class="relative h-screen overflow-hidden mt-16">
+        <!-- Slide 1 -->
+        <div class="slide active"
+            style="background: linear-gradient(rgba(26, 35, 50, 0.7), rgba(26, 35, 50, 0.7)), url('https://upload.wikimedia.org/wikipedia/commons/6/6c/U.S._Naval_Sea_Cadet_Corps_Petty_Officer_3rd_Class_Schindele%2C_Centurion_Battalion%2C_helps_Recruit_Cadet_Ouvier.jpg'); background-size: cover; background-position: center;">
+            <div class="h-full flex items-center justify-center text-center text-white px-4">
+                <div>
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6">Військова освіта сучасного формату</h1>
+                    <p class="text-xl md:text-2xl mb-8">Професійна підготовка майбутніх офіцерів</p>
+                    <a href="#program"
+                        class="inline-block bg-gold-accent text-military-navy px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-500 transition">Перейти
+                        до програми</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2 -->
+        <div class="slide"
+            style="background: linear-gradient(rgba(26, 35, 50, 0.7), rgba(26, 35, 50, 0.7)), url('https://www.zeel.com/blog/wp-content/uploads/2024/01/military-training-feat.jpg'); background-size: cover; background-position: center;">
+            <div class="h-full flex items-center justify-center text-center text-white px-4">
+                <div>
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6">Практична підготовка</h1>
+                    <p class="text-xl md:text-2xl mb-8">Польові заняття, тренажери, сучасне спорядження</p>
+                    <a href="#about"
+                        class="inline-block bg-gold-accent text-military-navy px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-500 transition">Дізнатись
+                        більше</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3 -->
+        <div class="slide"
+            style="background: linear-gradient(rgba(26, 35, 50, 0.7), rgba(26, 35, 50, 0.7)), url('https://media.careersinthemilitary.com/citm-images/0125.00.jpg'); background-size: cover; background-position: center;">
+            <div class="h-full flex items-center justify-center text-center text-white px-4">
+                <div>
+                    <h1 class="text-5xl md:text-6xl font-bold mb-6">Висококваліфіковані викладачі</h1>
+                    <p class="text-xl md:text-2xl mb-8">Підготовка під керівництвом досвідчених офіцерів</p>
+                    <a href="#team"
+                        class="inline-block bg-gold-accent text-military-navy px-8 py-4 rounded-lg font-bold text-lg hover:bg-yellow-500 transition">Команда
+                        викладачів</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slider Controls -->
+        <button id="prevSlide"
+            class="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white p-4 rounded-full transition">
+            <i class="fas fa-chevron-left text-2xl"></i>
+        </button>
+        <button id="nextSlide"
+            class="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/30 hover:bg-white/50 text-white p-4 rounded-full transition">
+            <i class="fas fa-chevron-right text-2xl"></i>
+        </button>
+
+        <!-- Dots Indicator -->
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 flex space-x-3">
+            <span class="dot w-3 h-3 rounded-full bg-white/50 cursor-pointer active" data-slide="0"></span>
+            <span class="dot w-3 h-3 rounded-full bg-white/50 cursor-pointer" data-slide="1"></span>
+            <span class="dot w-3 h-3 rounded-full bg-white/50 cursor-pointer" data-slide="2"></span>
+        </div>
+    </section>
+
+    <!-- Section 2: About -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Про навчальний курс</h2>
+            <p class="text-center text-cadet-gray mb-12 max-w-3xl mx-auto fade-in-up">
+                Наш навчальний курс забезпечує комплексну підготовку майбутніх офіцерів із застосуванням сучасних
+                методик та інноваційних підходів до військової освіти.
+            </p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Card 1 -->
+                <div class="bg-gray-50 p-6 rounded-lg text-center hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-book-open text-5xl text-gold-accent mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-2">Теоретична підготовка</h3>
+                    <p class="text-cadet-gray">Вивчення військової науки, тактики та стратегії</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="bg-gray-50 p-6 rounded-lg text-center hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-chalkboard-teacher text-5xl text-gold-accent mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-2">Практичні заняття</h3>
+                    <p class="text-cadet-gray">Відпрацювання навичок у навчальних класах та на тренажерах</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="bg-gray-50 p-6 rounded-lg text-center hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-mountain text-5xl text-gold-accent mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-2">Польові тренування</h3>
+                    <p class="text-cadet-gray">Реальні умови, тактичні вправи та командна робота</p>
+                </div>
+
+                <!-- Card 4 -->
+                <div class="bg-gray-50 p-6 rounded-lg text-center hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-pencil-alt text-5xl text-gold-accent mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-2">Самостійна робота</h3>
+                    <p class="text-cadet-gray">Поглиблене вивчення матеріалу та розробка проектів</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: Program -->
+    <section id="program" class="py-20 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Програма навчання</h2>
+            <p class="text-center text-cadet-gray mb-12 max-w-3xl mx-auto fade-in-up">
+                Комплексна програма підготовки, що охоплює всі аспекти військової справи
+            </p>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Module 1 -->
+                <div class="bg-white p-6 rounded-lg hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-shield-alt text-4xl text-military-navy mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-3">Військова підготовка</h3>
+                    <p class="text-cadet-gray mb-4">Основи військової справи, стройова підготовка, вогнева підготовка
+                    </p>
+                    <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                        data-title="Військова підготовка"
+                        data-content="Модуль включає: стройову підготовку, військову топографію, основи тактики, вогневу підготовку, статутні положення, історію військового мистецтва. Курсанти оволодівають базовими військовими навичками та вивчають військові традиції."
+                        data-image="https://www.zeel.com/blog/wp-content/uploads/2024/01/military-training-feat.jpg">
+                        Переглянути програму <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Module 2 -->
+                <div class="bg-white p-6 rounded-lg hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-medkit text-4xl text-military-navy mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-3">Тактична медицина</h3>
+                    <p class="text-cadet-gray mb-4">Надання першої допомоги, евакуація поранених, польова хірургія</p>
+                    <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                        data-title="Тактична медицина"
+                        data-content="Модуль охоплює: надання невідкладної допомоги в бойових умовах, зупинку кровотеч, іммобілізацію, евакуацію поранених, використання медичних засобів. Практичні заняття на тренажерах та у польових умовах."
+                        data-image="https://media.defense.gov/2022/May/12/2002997975/-1/-1/0/220505-F-VY285-1042.JPG">
+                        Переглянути програму <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Module 3 -->
+                <div class="bg-white p-6 rounded-lg hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-crosshairs text-4xl text-military-navy mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-3">Стрілецька підготовка</h3>
+                    <p class="text-cadet-gray mb-4">Володіння зброєю, стрільба з різних положень, тактика вогню</p>
+                    <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                        data-title="Стрілецька підготовка"
+                        data-content="Програма включає: матеріальну частину зброї, правила стрільби, вправи на вогневому рубежі, тактичну стрільбу, роботу в команді. Заняття на стрілецькому тирі та полігоні з використанням сучасної зброї та обладнання."
+                        data-image="https://media.defense.gov/2019/Jul/09/2002155246/1200/1200/0/190708-F-GY993-048.JPG">
+                        Переглянути програму <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+
+                <!-- Module 4 -->
+                <div class="bg-white p-6 rounded-lg hover:shadow-xl transition fade-in-up">
+                    <i class="fas fa-book text-4xl text-military-navy mb-4"></i>
+                    <h3 class="text-xl font-bold text-military-navy mb-3">Загальновійськові дисципліни</h3>
+                    <p class="text-cadet-gray mb-4">Тактика, зв'язок, інженерна підготовка, РХБЗ</p>
+                    <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                        data-title="Загальновійськові дисципліни"
+                        data-content="Комплексне вивчення: тактики дій підрозділів, військового зв'язку, інженерного забезпечення, захисту від зброї масового ураження, військової топографії. Теоретичні заняття поєднуються з практичними вправами."
+                        data-image="https://api.army.mil/e2/c/images/2019/08/30/563348/original.jpg">
+                        Переглянути програму <i class="fas fa-arrow-right ml-1"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 4: News -->
+    <section id="news" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Новини курсу</h2>
+            <p class="text-center text-cadet-gray mb-12 fade-in-up">Останні події та досягнення наших курсантів</p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- News 1 -->
+                <div class="bg-gray-50 rounded-lg overflow-hidden hover:shadow-xl transition fade-in-up">
+                    <img src="https://media.defense.gov/2019/Jul/09/2002155246/1200/1200/0/190708-F-GY993-048.JPG"
+                        alt="Стрільби" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <span class="text-gold-accent text-sm font-semibold">15 листопада 2025</span>
+                        <h3 class="text-xl font-bold text-military-navy my-3">Курсанти виконали стрільби на полігоні
+                        </h3>
+                        <p class="text-cadet-gray mb-4">Вправи з вогневої підготовки успішно завершені. Всі курсанти
+                            показали високі результати.</p>
+                        <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                            data-title="Курсанти виконали стрільби на полігоні"
+                            data-content="15 листопада 2025 року курсанти навчального курсу успішно виконали контрольні стрільби на полігоні. У ході заходу було відпрацьовано стрільбу з різних положень, вправи з швидкісної стрільби та групової взаємодії. Всі курсанти показали високий рівень підготовки, а троє отримали відмінні оцінки. Заняття проводилися під керівництвом досвідчених інструкторів із застосуванням сучасної зброї та обладнання."
+                            data-image="https://media.defense.gov/2019/Jul/09/2002155246/1200/1200/0/190708-F-GY993-048.JPG">
+                            Детальніше <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- News 2 -->
+                <div class="bg-gray-50 rounded-lg overflow-hidden hover:shadow-xl transition fade-in-up">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Battle_issus_decisive.png/250px-Battle_issus_decisive.png"
+                        alt="Тактика" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <span class="text-gold-accent text-sm font-semibold">10 листопада 2025</span>
+                        <h3 class="text-xl font-bold text-military-navy my-3">Проведено тактичне заняття з командирської
+                            підготовки</h3>
+                        <p class="text-cadet-gray mb-4">Відпрацьовано навички керування підрозділом у польових умовах.
+                        </p>
+                        <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                            data-title="Проведено тактичне заняття з командирської підготовки"
+                            data-content="10 листопада на навчальному полігоні відбулося комплексне тактичне заняття, під час якого курсанти відпрацювали навички командування відділенням та взводом. Заняття включало планування бойових дій, організацію взаємодії, управління вогнем та маневром. Курсанти продемонстрували впевнене володіння теоретичними знаннями та здатність приймати рішення в умовах, наближених до бойових."
+                            data-image="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c4/Battle_issus_decisive.png/250px-Battle_issus_decisive.png">
+                            Детальніше <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- News 3 -->
+                <div class="bg-gray-50 rounded-lg overflow-hidden hover:shadow-xl transition fade-in-up">
+                    <img src="https://resources.finalsite.net/images/f_auto,q_auto,t_image_size_2/v1669777155/missourimilitaryacademyorg/i8cujzphx9rkgvicgegp/DSC05959.jpg"
+                        alt="Навчання" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <span class="text-gold-accent text-sm font-semibold">01 листопада 2025</span>
+                        <h3 class="text-xl font-bold text-military-navy my-3">Оновлено навчальний план на 2025 рік</h3>
+                        <p class="text-cadet-gray mb-4">Програма доповнена новими модулями із сучасних технологій
+                            ведення бою.</p>
+                        <button class="text-gold-accent hover:text-yellow-600 font-semibold open-modal"
+                            data-title="Оновлено навчальний план на 2025 рік"
+                            data-content="З 1 листопада 2025 року набуває чинності оновлений навчальний план курсу. До програми включено нові модулі: застосування БПЛА, кібербезпека, сучасні засоби зв'язку та цифрові технології у військовій справі. Також збільшено кількість годин практичних занять та польових виходів. Оновлення спрямоване на підготовку офіцерів, здатних ефективно діяти в умовах сучасного театру військових дій."
+                            data-image="https://resources.finalsite.net/images/f_auto,q_auto,t_image_size_2/v1669777155/missourimilitaryacademyorg/i8cujzphx9rkgvicgegp/DSC05959.jpg">
+                            Детальніше <i class="fas fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 5: Gallery -->
+    <section id="gallery" class="py-20 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Галерея</h2>
+            <p class="text-center text-cadet-gray mb-12 fade-in-up">Моменти навчального процесу</p>
+
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://www.vmialumni.org/wp-content/uploads/2025/06/cadet_armyparade_2.jpg"
+                        alt="Галерея 1" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://www.zeel.com/blog/wp-content/uploads/2024/01/military-training-feat.jpg"
+                        alt="Галерея 2" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://api.army.mil/e2/c/images/2019/08/30/563348/original.jpg" alt="Галерея 3"
+                        class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://krieger.jhu.edu/rotc/wp-content/uploads/sites/97/2022/01/1c70c694-c055-459b-a2c5-7e3eec225677-1024x682.jpg"
+                        alt="Галерея 4" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://djnrck7om5y5b.cloudfront.net/wp-content/uploads/2014/07/Bildschirmfoto-2019-01-31-um-20.49.29.png"
+                        alt="Галерея 5" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://www.ausa.org/sites/default/files/2024-08/HN%20GAO%20equipment%20Army%20Cameron%20Porter.jpg"
+                        alt="Галерея 6" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://media.defense.gov/2019/Dec/23/2002228827/2000/2000/0/191216-F-WF370-1003.JPG"
+                        alt="Галерея 7" class="w-full h-full object-cover">
+                </div>
+                <div
+                    class="gallery-item overflow-hidden rounded-lg cursor-pointer hover:opacity-80 transition fade-in-up">
+                    <img src="https://api.army.mil/e2/c/images/2023/06/23/f6878824/original.jpgy" alt="Галерея 8"
+                        class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 6: Team -->
+    <section id="team" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Наші викладачі</h2>
+            <p class="text-center text-cadet-gray mb-12 fade-in-up">Досвідчені офіцери та педагоги</p>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <!-- Instructor 1 -->
+                <div class="text-center fade-in-up">
+                    <img src="https://media.gettyimages.com/id/82778362/photo/portrait-of-soldier-in-uniform.jpg?s=612x612&w=gi&k=20&c=QlpYeg-R03FlckQDsPpGfTklqrv92gLJ2MPlzweXGg8="
+                        alt="Викладач 1"
+                        class="w-48 h-48 rounded-full mx-auto mb-4 object-cover border-4 border-gold-accent">
+                    <h3 class="text-xl font-bold text-military-navy">Полковник Петренко О.В.</h3>
+                    <p class="text-gold-accent font-semibold mb-2">Начальник кафедри</p>
+                    <p class="text-cadet-gray">Тактика, загальновійськові дисципліни. Стаж викладання 15 років</p>
+                </div>
+
+                <!-- Instructor 2 -->
+                <div class="text-center fade-in-up">
+                    <img src="https://img.freepik.com/free-photo/young-soldier-affected-by-ptsd-effect_23-2149235507.jpg?semt=ais_hybrid&w=740&q=80"
+                        alt="Викладач 2"
+                        class="w-48 h-48 rounded-full mx-auto mb-4 object-cover border-4 border-gold-accent">
+                    <h3 class="text-xl font-bold text-military-navy">Підполковник Коваленко М.І.</h3>
+                    <p class="text-gold-accent font-semibold mb-2">Старший викладач</p>
+                    <p class="text-cadet-gray">Вогнева підготовка, стройова підготовка. Стаж викладання 12 років</p>
+                </div>
+
+                <!-- Instructor 3 -->
+                <div class="text-center fade-in-up">
+                    <img src="https://www.publicservicedegrees.org/wp-content/uploads/2023/05/Benefits-of-Online-School.jpeg"
+                        alt="Викладач 3"
+                        class="w-48 h-48 rounded-full mx-auto mb-4 object-cover border-4 border-gold-accent">
+                    <h3 class="text-xl font-bold text-military-navy">Майор Шевченко Т.Г.</h3>
+                    <p class="text-gold-accent font-semibold mb-2">Викладач</p>
+                    <p class="text-cadet-gray">Тактична медицина, інженерна підготовка. Стаж викладання 8 років</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 7: Contacts -->
+    <section id="contacts" class="py-20 bg-gray-100">
+        <div class="container mx-auto px-4">
+            <h2 class="text-4xl font-bold text-center text-military-navy mb-4 fade-in-up">Контакти</h2>
+            <p class="text-center text-cadet-gray mb-12 fade-in-up">Зв'яжіться з нами</p>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Contact Info -->
+                <div class="fade-in-up">
+                    <div class="bg-white p-8 rounded-lg shadow-lg">
+                        <h3 class="text-2xl font-bold text-military-navy mb-6">Контактна інформація</h3>
+
+                        <div class="space-y-4">
+                            <div class="flex items-start">
+                                <i class="fas fa-map-marker-alt text-gold-accent text-2xl mr-4 mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-military-navy">Адреса:</h4>
+                                    <p class="text-cadet-gray">м. Київ, вул. Академічна, 25</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-phone text-gold-accent text-2xl mr-4 mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-military-navy">Телефон:</h4>
+                                    <p class="text-cadet-gray">+380 44 123-45-67</p>
+                                    <p class="text-cadet-gray text-sm">Черговий: +380 44 123-45-68</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-envelope text-gold-accent text-2xl mr-4 mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-military-navy">Email:</h4>
+                                    <p class="text-cadet-gray">info@vvnz.edu.ua</p>
+                                    <p class="text-cadet-gray text-sm">kafedra@vvnz.edu.ua</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start">
+                                <i class="fas fa-clock text-gold-accent text-2xl mr-4 mt-1"></i>
+                                <div>
+                                    <h4 class="font-bold text-military-navy">Графік роботи:</h4>
+                                    <p class="text-cadet-gray">Пн-Пт: 08:00 - 17:00</p>
+                                    <p class="text-cadet-gray text-sm">Перерва: 12:00 - 13:00</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Map -->
+                <div class="fade-in-up">
+                    <div class="bg-white p-4 rounded-lg shadow-lg h-full">
+                        <iframe
+                            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2540.9466374899487!2d30.521865615731843!3d50.45018997947648!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x40d4ce50c8e5c5c1%3A0x192a0d5c5c2e4a0d!2sKyiv%2C%20Ukraine!5e0!3m2!1sen!2s!4v1234567890123!5m2!1sen!2s"
+                            width="100%" height="100%" style="border:0; min-height: 400px;" allowfullscreen=""
+                            loading="lazy" referrerpolicy="no-referrer-when-downgrade" class="rounded">
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8 mb-8">
+                <!-- About -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-gold-accent">Про курс</h3>
+                    <p class="text-gray-300">
+                        Навчальний курс ВВНЗ забезпечує професійну підготовку майбутніх офіцерів на базі сучасних
+                        методик та практичних навичок.
+                    </p>
+                </div>
+
+                <!-- Menu -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-gold-accent">Навігація</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-300 hover:text-gold-accent transition">Головна</a></li>
+                        <li><a href="#about" class="text-gray-300 hover:text-gold-accent transition">Про курс</a></li>
+                        <li><a href="#program" class="text-gray-300 hover:text-gold-accent transition">Програма</a></li>
+                        <li><a href="#news" class="text-gray-300 hover:text-gold-accent transition">Новини</a></li>
+                        <li><a href="#gallery" class="text-gray-300 hover:text-gold-accent transition">Галерея</a></li>
+                        <li><a href="#team" class="text-gray-300 hover:text-gold-accent transition">Викладачі</a></li>
+                        <li><a href="#contacts" class="text-gray-300 hover:text-gold-accent transition">Контакти</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Social -->
+                <div>
+                    <h3 class="text-xl font-bold mb-4 text-gold-accent">Соціальні мережі</h3>
+                    <div class="flex space-x-4 mb-6">
+                        <a href="https://facebook.com" target="_blank"
+                            class="text-2xl hover:text-gold-accent transition">
+                            <i class="fab fa-facebook"></i>
+                        </a>
+                        <a href="https://youtube.com" target="_blank"
+                            class="text-2xl hover:text-gold-accent transition">
+                            <i class="fab fa-youtube"></i>
+                        </a>
+                        <a href="https://t.me" target="_blank" class="text-2xl hover:text-gold-accent transition">
+                            <i class="fab fa-telegram"></i>
+                        </a>
+                    </div>
+                    <p class="text-gray-300 text-sm">
+                        Розробник: Іван Іваненко<br>
+                        Email: developer@example.com
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-700 pt-6 text-center text-gray-400">
+                <p>&copy; 2025 Навчальний курс ВВНЗ. Всі права захищені.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal -->
+    <div id="modal" class="modal fixed inset-0 bg-black/80 flex items-center justify-center z-50 p-4">
+        <div class="modal-content bg-white rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 id="modalTitle" class="text-2xl font-bold text-military-navy"></h3>
+                    <button id="closeModal" class="text-3xl text-cadet-gray hover:text-military-navy">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <img id="modalImage" src="" alt="" class="w-full rounded-lg mb-4" style="display:none;">
+                <div id="modalContent" class="text-cadet-gray leading-relaxed"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox fixed inset-0 bg-black/95 flex items-center justify-center z-50">
+        <button id="closeLightbox" class="absolute top-6 right-6 text-white text-4xl hover:text-gold-accent">
+            <i class="fas fa-times"></i>
+        </button>
+        <button id="prevImage"
+            class="absolute left-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-gold-accent">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button id="nextImage"
+            class="absolute right-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-gold-accent">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+        <img id="lightboxImage" src="" alt="" class="max-w-[90%] max-h-[90%] object-contain">
+    </div>
+
+    <!-- Back to Top -->
+    <button id="backToTop"
+        class="back-to-top fixed bottom-8 right-8 bg-gold-accent text-military-navy p-4 rounded-full shadow-lg z-40">
+        <i class="fas fa-arrow-up text-xl"></i>
+    </button>
+
+    <script>
+        // Mobile Menu
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.remove('active');
+            document.body.style.overflow = '';
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // Header Shadow on Scroll
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('header-shadow');
+            } else {
+                header.classList.remove('header-shadow');
+            }
+        });
+
+        // Slider
+        const slides = document.querySelectorAll('.slide');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.getElementById('prevSlide');
+        const nextBtn = document.getElementById('nextSlide');
+        let currentSlide = 0;
+        let slideInterval;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+                dots[i].classList.remove('active');
+            });
+
+            currentSlide = (index + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function startSlideshow() {
+            slideInterval = setInterval(nextSlide, 5000);
+        }
+
+        function stopSlideshow() {
+            clearInterval(slideInterval);
+        }
+
+        prevBtn.addEventListener('click', () => {
+            stopSlideshow();
+            prevSlide();
+            startSlideshow();
+        });
+
+        nextBtn.addEventListener('click', () => {
+            stopSlideshow();
+            nextSlide();
+            startSlideshow();
+        });
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => {
+                stopSlideshow();
+                showSlide(index);
+                startSlideshow();
+            });
+        });
+
+        startSlideshow();
+
+        // Modal
+        const modal = document.getElementById('modal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalContent = document.getElementById('modalContent');
+        const modalImage = document.getElementById('modalImage');
+        const closeModalBtn = document.getElementById('closeModal');
+        const openModalBtns = document.querySelectorAll('.open-modal');
+
+        function openModal(title, content, image) {
+            modalTitle.textContent = title;
+            modalContent.textContent = content;
+
+            if (image) {
+                modalImage.src = image;
+                modalImage.style.display = 'block';
+            } else {
+                modalImage.style.display = 'none';
+            }
+
+            modal.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal() {
+            modal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        openModalBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const title = btn.getAttribute('data-title');
+                const content = btn.getAttribute('data-content');
+                const image = btn.getAttribute('data-image');
+                openModal(title, content, image);
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('active')) {
+                closeModal();
+            }
+        });
+
+        // Lightbox
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImage = document.getElementById('lightboxImage');
+        const closeLightboxBtn = document.getElementById('closeLightbox');
+        const prevImageBtn = document.getElementById('prevImage');
+        const nextImageBtn = document.getElementById('nextImage');
+        const galleryItems = document.querySelectorAll('.gallery-item img');
+        let currentImageIndex = 0;
+        let galleryImages = [];
+
+        galleryItems.forEach((item, index) => {
+            galleryImages.push(item.src);
+            item.addEventListener('click', () => {
+                currentImageIndex = index;
+                openLightbox(item.src);
+            });
+        });
+
+        function openLightbox(src) {
+            lightboxImage.src = src;
+            lightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function showPrevImage() {
+            currentImageIndex = (currentImageIndex - 1 + galleryImages.length) % galleryImages.length;
+            lightboxImage.src = galleryImages[currentImageIndex];
+        }
+
+        function showNextImage() {
+            currentImageIndex = (currentImageIndex + 1) % galleryImages.length;
+            lightboxImage.src = galleryImages[currentImageIndex];
+        }
+
+        closeLightboxBtn.addEventListener('click', closeLightbox);
+        prevImageBtn.addEventListener('click', showPrevImage);
+        nextImageBtn.addEventListener('click', showNextImage);
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                closeLightbox();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (lightbox.classList.contains('active')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowLeft') {
+                    showPrevImage();
+                } else if (e.key === 'ArrowRight') {
+                    showNextImage();
+                }
+            }
+        });
+
+        // Scroll Animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -100px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.fade-in-up').forEach(el => {
+            observer.observe(el);
+        });
+
+        // Back to Top
+        const backToTop = document.getElementById('backToTop');
+
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 500) {
+                backToTop.classList.add('visible');
+            } else {
+                backToTop.classList.remove('visible');
+            }
+        });
+
+        backToTop.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // Smooth Scroll for all links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    const headerOffset = 80;
+                    const elementPosition = target.getBoundingClientRect().top;
+                    const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+
+                    window.scrollTo({
+                        top: offsetPosition,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
